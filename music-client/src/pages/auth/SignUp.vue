@@ -44,12 +44,10 @@ import { ElMessage } from "element-plus";
 import AuthLayout from "@/components/auth/AuthLayout.vue";
 import { fetchSignUp } from "@/api/auth";
 import { elMessageTypeFromResponse } from "@/api/types";
-import { AREA, RouterName, NavLabel } from "@/enums";
+import { AREA, RouterName } from "@/enums";
 import { useAppActions } from "@/composables/useAppActions";
-import { useNavigation } from "@/composables/useNavigation";
 
 const { routerManager } = useAppActions();
-const { changeActiveNav } = useNavigation();
 const signUpForm = ref<any>(null);
 
 const registerForm = reactive({
@@ -110,13 +108,11 @@ async function handleSignUp() {
   });
 
   if (result.success) {
-    changeActiveNav(NavLabel.SignIn);
     routerManager(RouterName.SignIn, { path: RouterName.SignIn });
   }
 }
 
 function goBack() {
-  changeActiveNav(NavLabel.SignIn);
   routerManager(RouterName.SignIn, { path: RouterName.SignIn });
 }
 </script>

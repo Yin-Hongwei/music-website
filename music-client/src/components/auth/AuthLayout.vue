@@ -5,10 +5,13 @@
         <use xlink:href="#icon-erji"></use>
       </svg>
     </div>
-    <section class="sign">
-      <h2 class="sign-head">{{ title }}</h2>
-      <slot />
-    </section>
+    <div class="sign-column">
+      <section class="sign">
+        <h2 class="sign-head">{{ title }}</h2>
+        <slot />
+      </section>
+      <p class="sign-copyright">Copyright © 2018 Yin-Hongwei</p>
+    </div>
   </main>
 </template>
 
@@ -27,6 +30,28 @@ withDefaults(
 <style lang="scss" scoped>
 @import "@/assets/css/var.scss";
 @import "@/assets/css/global.scss";
+
+main {
+  display: flex;
+  align-items: stretch;
+}
+
+.sign-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: calc(100vh - var(--header-height) - var(--player-height));
+  padding: 60px 24px 0;
+  box-sizing: border-box;
+}
+
+.sign-copyright {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
 
 .sign {
   padding: 32px 40px;
@@ -70,27 +95,39 @@ withDefaults(
 }
 
 @media screen and (max-width: $sm) {
+  main {
+    flex-direction: column;
+  }
+
   .login-logo {
     width: 100vw;
+  }
+
+  .sign-column {
+    display: block;
+    min-height: 0;
+    padding: 0;
   }
 
   .sign {
     width: 84vw;
     max-width: 28rem;
     position: relative;
-    margin: auto;
-    margin-top: -78vh;
+    margin: -78vh auto 0;
     padding: 24px 20px;
     border-radius: 20px;
+  }
+
+  .sign-copyright {
+    margin: 16px 0 0;
+    padding: 0 0 calc(var(--player-height) + 16px);
+    text-align: center;
   }
 }
 
 @media screen and (min-width: $sm) {
   .sign {
     width: min(400px, 36vw);
-    position: absolute;
-    left: 60vw;
-    top: calc(var(--header-height) + 60px);
   }
 
   .forgot-password-page .sign {

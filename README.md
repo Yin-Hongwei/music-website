@@ -38,10 +38,6 @@
 
 </div>
 
-<h3 align="center"><font color="red">声明</font></h3>
-
-**这项目我一直作为技术分享，不做收费（版权归我个人独有，大家拿来学习交流随时欢迎，拒绝商用）。希望大家可以尊重下我的劳动成果，谢谢。**
-
 <br/>
 
 ## 项目说明
@@ -203,6 +199,66 @@ mvn clean spring-boot:run
 
 <br/>
 
+### 5. 配置 AI 音乐服务（可选）
+
+AI 工坊依赖「对话/作词（LLM）」与「音频生成」两个外部服务。相关参数统一由 `app.ai.*` 注入，
+代码里不写死模型名、服务地址或凭据；换模型 / 换服务商只需改配置或设环境变量，不必改代码重新打包。
+
+对话服务支持两种协议，由 `app.ai.llm.protocol` 切换：
+
+- `openai`（默认）：调用 `/chat/completions`，DeepSeek 官方 API 使用该协议，必须配置 API Key
+- `ollama`：调用 `/api/chat`，无需 API Key
+
+**本地开发**从 `music-server/.local/application-local.properties` 读取配置（dev 启动时自动加载），首次使用可复制模板：
+
+```bash
+cp music-server/.local/application-local.properties.example music-server/.local/application-local.properties
+# 编辑该文件，填入你的服务地址、模型名与凭据
+cd music-server && ./mvnw spring-boot:run
+```
+
+```properties
+# music-server/.local/application-local.properties（DeepSeek 示例）
+app.ai.llm.protocol=openai
+app.ai.llm.base-url=https://api.deepseek.com
+app.ai.llm.model=deepseek-chat
+app.ai.llm.api-key=sk-...
+app.ai.llm.unload-on-generate=false
+app.ai.music.base-url=<你的音频生成服务地址>
+```
+
+也可以直接设 `APP_AI_*` 环境变量，优先级高于配置文件。
+
+**生产 / Docker 部署**：`prod` profile 默认连接 DeepSeek 官方 API，API Key 必须通过环境变量提供：
+
+```bash
+APP_AI_LLM_API_KEY=sk-...          # 必填；缺失时接口返回明确的「未配置」错误
+# 以下为 prod 默认值，可按需覆盖
+APP_AI_LLM_PROTOCOL=openai
+APP_AI_LLM_BASE_URL=https://api.deepseek.com
+APP_AI_LLM_MODEL=deepseek-chat
+```
+
+> Ollama 专有的 `keep_alive` 与 `/api/generate` 卸载模型请求只在 `protocol=ollama` 时发送，
+> 切到 OpenAI 协议不会调用这些接口。
+
+| 环境变量                          | 对应配置                            | 说明                                        | 本地值来源              | prod 默认值   |
+| --------------------------------- | ----------------------------------- | ------------------------------------------- | ----------------------- | ------------- |
+| `APP_AI_LLM_PROTOCOL`             | `app.ai.llm.protocol`               | `ollama`（`/api/chat`）或 `openai`（`/chat/completions`） | 本地配置 / 环境变量     | `openai`      |
+| `APP_AI_LLM_MODEL`                | `app.ai.llm.model`                  | 对话模型名（含标签），**必填**              | 本地配置 / 环境变量     | `deepseek-chat` |
+| `APP_AI_LLM_BASE_URL`             | `app.ai.llm.base-url`               | 对话服务根地址                              | 本地配置 / 环境变量     | `https://api.deepseek.com` |
+| `APP_AI_LLM_API_KEY`              | `app.ai.llm.api-key`                | Bearer 凭据；`openai` 协议必填，Ollama 本地服务留空 | 本地配置 / 环境变量     | 无，必须显式设置 |
+| `APP_AI_LLM_KEEP_ALIVE`           | `app.ai.llm.keep-alive`             | 模型驻留时长（仅 Ollama 协议）              | `10m` / 环境变量        | `10m`         |
+| `APP_AI_LLM_UNLOAD_ON_GENERATE`   | `app.ai.llm.unload-on-generate`     | 生成音乐前先卸载对话模型（仅 Ollama 协议，本地小显存用） | 本地配置 / 环境变量     | `false`       |
+| `APP_AI_MUSIC_BASE_URL`           | `app.ai.music.base-url`             | 音频生成服务根地址                          | 本地配置 / 环境变量     | 无，必须显式设置 |
+| `APP_AI_AUDIO_TTL_HOURS`          | `app.ai.audio.ttl-hours`            | 生成音频保留时长（小时）                    | `24` / 环境变量         | `24`          |
+| `APP_AI_HTTP_*_TIMEOUT_SECONDS`   | `app.ai.http.*-timeout-seconds`     | 连接 / 读 / 写超时（秒）                    | `5` / `300` / `30`      | 同左          |
+
+生产（`prod` profile / Docker 部署）由 `application-prod.properties` 提供默认值，默认连接 DeepSeek 官方 API；
+API Key 没有默认值，未配置时 AI 接口会返回明确的「未配置」提示。
+
+<br/>
+
 ## 常见问题
 
 | 现象               | 处理方式                                                                                             |
@@ -232,6 +288,11 @@ docker compose up --build
 | API    | http://localhost:8888 |
 
 可选环境变量：`MYSQL_ROOT_PASSWORD`、`API_PUBLIC_URL`（前端构建时写入的后端地址，默认 `http://localhost:8888`）。
+AI 工坊默认连接 DeepSeek 官方 API：在 `deploy/.env` 或环境变量中提供 `APP_AI_LLM_API_KEY`（必填），
+`APP_AI_LLM_BASE_URL` / `APP_AI_LLM_MODEL` 默认分别为 `https://api.deepseek.com`、`deepseek-chat`。
+音频生成服务仍需显式提供 `APP_AI_MUSIC_BASE_URL`。若容器要连宿主机上的本地 Ollama，设
+`APP_AI_LLM_PROTOCOL=ollama`、`APP_AI_LLM_BASE_URL=http://host.docker.internal:<Ollama 端口>` 等，端口按实际监听值填写。
+`APP_AI_LLM_API_KEY` 等其余项见上文「配置 AI 音乐服务」。
 
 <br/>
 

@@ -72,6 +72,7 @@ export function useAppActions() {
     lyric,
     currentSongList,
     duration,
+    source,
   }: {
     id: string | number;
     url: string;
@@ -82,6 +83,7 @@ export function useAppActions() {
     lyric: unknown;
     currentSongList: unknown[];
     duration?: number | null;
+    source?: "song" | "ai";
   }) {
     songStore.playMusic({
       id,
@@ -93,6 +95,7 @@ export function useAppActions() {
       lyric,
       currentSongList,
       duration,
+      source,
     });
   }
 

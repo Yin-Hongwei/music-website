@@ -72,7 +72,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ElMessage } from "element-plus";
-import { Download, Ellipsis, Trash2 } from "lucide-vue-next";
+import { Download, Ellipsis, Trash2 } from "@lucide/vue";
 
 import { useUserStore } from "../../store/user";
 import { fetchDeleteCollection } from "../../api/user";

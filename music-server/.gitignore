@@ -15,6 +15,7 @@ target/
 ### Runtime media & logs (under data/) ###
 /data/img/
 /data/song/
+/data/ai-audio/
 /data/logs/
 # legacy locations (pre-data/ layout)
 /img/

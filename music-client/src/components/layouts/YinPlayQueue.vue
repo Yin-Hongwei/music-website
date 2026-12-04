@@ -17,6 +17,7 @@
             lyric: item.lyric,
             currentSongList: currentPlayList,
             duration: item.duration,
+            source: item.source,
           })
           ">
           {{ item.songName || item.name }}

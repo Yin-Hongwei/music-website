@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import type { FormInst, FormRules } from "naive-ui";
-import { Lock, User } from "lucide-vue-next";
+import { Lock, User } from "@lucide/vue";
 import { getLoginStatus } from "@/api/admin";
 import type { ApiResponse } from "@/api/types";
 import { MUSICNAME } from "@/enums";

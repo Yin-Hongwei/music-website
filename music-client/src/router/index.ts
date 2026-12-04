@@ -57,6 +57,16 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("@/pages/singer/Singer.vue"),
       },
       {
+        path: "/ai-music",
+        name: "ai-music",
+        component: () => import("@/pages/ai-music/AiMusic.vue"),
+      },
+      {
+        path: "/ai-square",
+        name: "ai-square",
+        component: () => import("@/pages/ai-square/AiSquare.vue"),
+      },
+      {
         path: "/singer-detail/:id",
         name: "singer-detail",
         component: () => import("@/pages/singer/SingerDetail.vue"),

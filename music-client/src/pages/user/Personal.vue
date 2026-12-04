@@ -19,10 +19,49 @@
 
     <el-tabs v-model="activeTab" class="segment-tabs">
       <el-tab-pane :label="`收藏歌曲 (${collectSongList.length})`" name="songs">
-        <SongList :songList="collectSongList" :show="true" @changeData="changeData"></SongList>
+        <TabPanel
+          title="收藏的歌曲"
+          :count="collectSongList.length"
+          unit="首"
+          icon="music"
+          action-text="去发现音乐"
+          :empty="!collectSongList.length"
+          empty-title="还没有收藏歌曲"
+          empty-description="听到喜欢的歌点一下收藏，就会保存在这里"
+          @action="goDiscover"
+        >
+          <SongList v-if="collectSongList.length" :songList="collectSongList" :show="true" @changeData="changeData" />
+        </TabPanel>
       </el-tab-pane>
       <el-tab-pane :label="`收藏歌单 (${collectSongSheetList.length})`" name="songSheets">
-        <CoverCardGrid :playList="collectSongSheetList" path="song-sheet-detail"></CoverCardGrid>
+        <TabPanel
+          title="收藏的歌单"
+          :count="collectSongSheetList.length"
+          unit="张"
+          icon="playlist"
+          action-text="去逛歌单"
+          :empty="!collectSongSheetList.length"
+          empty-title="还没有收藏歌单"
+          empty-description="在歌单广场收藏喜欢的歌单，随时回来继续听"
+          @action="goSongSheets"
+        >
+          <CoverCardGrid v-if="collectSongSheetList.length" :playList="collectSongSheetList" path="song-sheet-detail" />
+        </TabPanel>
+      </el-tab-pane>
+      <el-tab-pane :label="`AI 创作 (${aiWorks.length})`" name="aiWorks">
+        <TabPanel
+          title="我的 AI 作品"
+          :count="aiWorks.length"
+          unit="首"
+          icon="sparkles"
+          action-text="去 AI 工坊"
+          :empty="!aiWorks.length"
+          empty-title="还没有 AI 作品"
+          empty-description="在 AI 工坊生成的第一首作品，会自动保存在这里"
+          @action="goWorkshop"
+        >
+          <AiWorkList v-if="aiWorks.length" :items="aiWorks" @changed="loadAiWorks" @reuse="reuseWork" />
+        </TabPanel>
       </el-tab-pane>
     </el-tabs>
 
@@ -34,12 +73,16 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { Pencil } from "lucide-vue-next";
+import { useRouter } from "vue-router";
+import { Pencil } from "@lucide/vue";
 
 import SongList from "@/components/business/SongList.vue";
 import CoverCardGrid from "@/components/business/CoverCardGrid.vue";
+import AiWorkList from "@/components/business/AiWorkList.vue";
+import TabPanel from "@/components/business/TabPanel.vue";
 import Upload from "@/pages/user/Upload.vue";
 import { useUserStore } from "@/store/user";
+import { fetchAiHistory, type AiHistoryItem } from "@/api/aiMusic";
 import { fetchCollectionByUserId, fetchUserById } from "@/api/user";
 import { RouterName } from "@/enums";
 import { attachImageUrl } from "@/utils";
@@ -53,11 +96,13 @@ type UserCollectionDetail = {
 
 const userStore = useUserStore();
 const { routerManager } = useAppActions();
+const router = useRouter();
 
 const dialogTableVisible = ref(false);
 const activeTab = ref("songs");
 const collectSongList = ref<any[]>([]);
 const collectSongSheetList = ref<any[]>([]);
+const aiWorks = ref<AiHistoryItem[]>([]);
 const personalInfo = reactive({
   username: "",
   userSex: "",
@@ -75,6 +120,19 @@ watch(userPic, () => {
 
 function goPage() {
   routerManager(RouterName.Setting, { path: RouterName.Setting });
+}
+
+/** 三个 tab 头部统一的跳转入口 */
+function goDiscover() {
+  router.push("/");
+}
+
+function goSongSheets() {
+  router.push("/song-sheet");
+}
+
+function goWorkshop() {
+  router.push("/ai-music");
 }
 
 async function getUserInfo(id: string | number) {
@@ -115,9 +173,22 @@ function changeData() {
   getCollection(userId.value);
 }
 
+async function loadAiWorks() {
+  try {
+    aiWorks.value = await fetchAiHistory();
+  } catch {
+    // 加载失败时保留已有作品，不把页面清空
+  }
+}
+
+function reuseWork(item: AiHistoryItem) {
+  router.push({ path: "/ai-music", query: { reuse: item.taskId } });
+}
+
 onMounted(() => {
   getUserInfo(userId.value);
   getCollection(userId.value);
+  loadAiWorks();
 });
 </script>
 
@@ -192,6 +263,25 @@ onMounted(() => {
   margin-right: 6px;
 }
 
+/* 内容统一放进 TabPanel 后，去掉子组件自带的独立卡片外壳 */
+.personal :deep(.tab-panel .song-list) {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 歌单改用等宽栅格，与另外两个 tab 的行/留白节奏一致 */
+.personal :deep(.tab-panel .cover-grid__body) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+.personal :deep(.tab-panel .cover-tile) {
+  width: auto;
+  margin: 0;
+}
+
 @media screen and (max-width: $sm) {
   .profile-card {
     flex-direction: column;
@@ -202,6 +292,11 @@ onMounted(() => {
 
   .profile-card__edit {
     width: 100%;
+  }
+
+  .personal :deep(.tab-panel .cover-grid__body) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 }
 </style>

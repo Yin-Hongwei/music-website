@@ -16,8 +16,9 @@ const footerList = ["Copyright © 2018 Yin-Hongwei"];
 
 .yin-footer {
   width: 100%;
-  height: $footer-height;
-  margin-bottom: 0;
+  height: auto;
+  margin: 0;
+  padding: 24px 0 calc(var(--player-height) + 24px);
   box-sizing: border-box;
   font-size: 14px;
   @include layout(center, center, column);

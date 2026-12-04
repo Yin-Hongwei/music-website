@@ -397,3 +397,59 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-07-21 15:53:21
+
+--
+-- Table structure for table `ai_music_history` (AI 音乐生成历史)
+--
+
+CREATE TABLE IF NOT EXISTS `ai_music_history` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL,
+  `task_id` varchar(64) NOT NULL,
+  `prompt` varchar(800) DEFAULT NULL,
+  `lyrics` text,
+  `duration_seconds` int DEFAULT NULL,
+  `vocal_language` varchar(8) DEFAULT NULL,
+  `instrumental` tinyint(1) NOT NULL DEFAULT '0',
+  `genre` varchar(32) DEFAULT NULL,
+  `vocal_gender` varchar(16) DEFAULT NULL,
+  `vocal_timbre` varchar(64) DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'queued',
+  `error` varchar(500) DEFAULT NULL,
+  `audio_url` varchar(255) DEFAULT NULL,
+  `review_status` varchar(16) NOT NULL DEFAULT 'none',
+  `review_note` varchar(255) DEFAULT NULL,
+  `review_time` datetime DEFAULT NULL,
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_task_id` (`task_id`),
+  KEY `idx_user_time` (`user_id`,`create_time`),
+  KEY `idx_review` (`review_status`,`review_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table structure for table `ai_chat_session` (AI 对话单会话快照)
+--
+
+CREATE TABLE IF NOT EXISTS `ai_chat_session` (
+  `user_id` int unsigned NOT NULL,
+  `payload` mediumtext NOT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table structure for table `ai_chat_conversation` (AI 多段对话)
+--
+
+CREATE TABLE IF NOT EXISTS `ai_chat_conversation` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL,
+  `title` varchar(60) NOT NULL DEFAULT '',
+  `payload` mediumtext NOT NULL,
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_update` (`user_id`,`update_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

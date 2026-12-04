@@ -5,36 +5,42 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "test:unit": "vue-cli-service test:unit"
   },
   "dependencies": {
-    "axios": "^0.26.1",
-    "core-js": "^3.8.3",
-    "cropperjs": "^1.6.2",
-    "echarts": "^5.3.2",
-    "lucide-vue-next": "^0.577.0",
-    "naive-ui": "^2.44.1",
-    "pinia": "^2.1.7",
-    "vue": "^3.4.21",
-    "vue-router": "^4.0.3"
+    "@lucide/vue": "^1.87.0",
+    "axios": "^1.22.0",
+    "core-js": "^3.49.0",
+    "cropperjs": "^1.7.0",
+    "echarts": "^5.6.0",
+    "naive-ui": "^2.45.3",
+    "pinia": "^2.3.1",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
   },
   "overrides": {
-    "vue": "^3.4.21"
+    "vue": "^3.5.47"
   },
   "resolutions": {
-    "vue": "^3.4.21"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^5.4.0",
-    "@typescript-eslint/parser": "^5.4.0",
-    "@vue/cli-plugin-babel": "~5.0.0",
-    "@vue/cli-plugin-eslint": "~5.0.0",
-    "@vue/cli-plugin-router": "~5.0.0",
-    "@vue/cli-plugin-typescript": "~5.0.0",
-    "@vue/cli-service": "~5.0.0",
+    "@babel/plugin-transform-class-static-block": "^8.1.5",
+    "@types/jest": "^27.5.2",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "@vue/cli-plugin-babel": "~5.0.9",
+    "@vue/cli-plugin-eslint": "~5.0.9",
+    "@vue/cli-plugin-router": "~5.0.9",
+    "@vue/cli-plugin-typescript": "~5.0.9",
+    "@vue/cli-plugin-unit-jest": "~5.0.9",
+    "@vue/cli-service": "~5.0.9",
     "@vue/eslint-config-typescript": "^9.1.0",
+    "@vue/vue3-jest": "^27.0.0",
     "eslint": "^7.32.0",
-    "eslint-plugin-vue": "^8.0.3",
-    "typescript": "~4.5.5"
+    "eslint-plugin-vue": "^8.7.1",
+    "ts-jest": "^27.1.5",
+    "typescript": "~4.9.5"
   }
 }

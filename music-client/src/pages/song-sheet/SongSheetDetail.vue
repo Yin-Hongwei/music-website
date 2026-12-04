@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from "vue";
-import { Play, Star } from "lucide-vue-next";
+import { Play, Star } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import SongList from "@/components/business/SongList.vue";
 import Comment from "@/components/business/Comment.vue";

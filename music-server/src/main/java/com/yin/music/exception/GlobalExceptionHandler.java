@@ -57,7 +57,7 @@ public class GlobalExceptionHandler {
             log.warn("Upstream connection refused (e.g. MinIO not running): {}", ex.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(R.error("存储服务不可用，请检查 MinIO 是否已启动"));
+                    .body(R.error("存储服务暂时不可用，请稍后再试"));
         }
         log.error("Unhandled server exception", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

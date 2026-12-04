@@ -11,3 +11,4 @@ export * from "./song";
 export * from "./auth";
 export * from "./comment";
 export * from "./user";
+export * from "./aiMusic";

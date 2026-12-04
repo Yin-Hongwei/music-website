@@ -1,5 +1,7 @@
 import axios, { AxiosRequestConfig } from "axios";
 import router from "../router";
+import { useConfigureStore } from "@/store/configure";
+import { useUserStore } from "@/store/user";
 
 /**
  * 与后端统一响应约定一致：code / message / success / data。
@@ -14,6 +16,13 @@ export type ApiResponse<T = unknown> = {
   type?: string;
 };
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /** 轮询等后台请求 401 时只让该请求失败，不清除登录态、不跳转 */
+    skipAuthReset?: boolean;
+  }
+}
+
 const BASE_URL = process.env.VUE_APP_NODE_HOST || process.env.NODE_HOST;
 
 const request = axios.create({
@@ -24,6 +33,19 @@ const request = axios.create({
     "Content-Type": "application/json;charset=UTF-8",
   },
 });
+
+/**
+ * 后端会话过期时清掉本地缓存的登录态，
+ * 否则页面仍以为已登录，访问公开页面的可选数据接口会反复 401 并被弹回首页。
+ */
+function clearCachedLogin() {
+  try {
+    useConfigureStore().setToken(false);
+    useUserStore().$reset();
+  } catch {
+    // Pinia 尚未初始化
+  }
+}
 
 request.interceptors.response.use(
   (response) => {
@@ -40,7 +62,13 @@ request.interceptors.response.use(
     if (res.status) {
       switch (res.status) {
         case 401:
-          router.replace({ path: "/", query: {} });
+          // 后台轮询的 401 由调用方单独处理，不能把用户整个创作界面清掉
+          if (!error.config?.skipAuthReset) {
+            clearCachedLogin();
+            if (router.currentRoute.value.meta.requireAuth) {
+              router.replace({ path: "/", query: {} });
+            }
+          }
           break;
         case 403:
           setTimeout(() => {

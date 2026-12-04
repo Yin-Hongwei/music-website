@@ -39,6 +39,17 @@ services:
       APP_SECURITY_CORS_ALLOWED_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,http://localhost:8081,http://127.0.0.1:8081
       # 本地 compose + 种子数据含旧 MD5 口令；对外生产应设 false 并重置用户密码
       APP_SECURITY_ALLOW_LEGACY_MD5: ${APP_SECURITY_ALLOW_LEGACY_MD5:-true}
+      # AI 服务：prod 默认走 DeepSeek 官方 API（OpenAI 兼容），API Key 必须通过 .env / 环境变量提供
+      # 想连宿主机的本地 Ollama 时，设 APP_AI_LLM_PROTOCOL=ollama 与 APP_AI_LLM_BASE_URL=http://host.docker.internal:<Ollama 端口> 等
+      APP_AI_LLM_PROTOCOL: ${APP_AI_LLM_PROTOCOL:-openai}
+      APP_AI_LLM_BASE_URL: ${APP_AI_LLM_BASE_URL:-https://api.deepseek.com}
+      APP_AI_LLM_MODEL: ${APP_AI_LLM_MODEL:-deepseek-chat}
+      APP_AI_LLM_API_KEY: ${APP_AI_LLM_API_KEY:-}
+      APP_AI_LLM_UNLOAD_ON_GENERATE: ${APP_AI_LLM_UNLOAD_ON_GENERATE:-false}
+      APP_AI_MUSIC_BASE_URL: ${APP_AI_MUSIC_BASE_URL:-}
+    extra_hosts:
+      # 让容器内能解析到宿主机上的本地 AI 服务（Linux 需要，Docker Desktop 可忽略）
+      - "host.docker.internal:host-gateway"
     volumes:
       - ../music-server/data:/app/data
     depends_on:

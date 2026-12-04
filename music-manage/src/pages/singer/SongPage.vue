@@ -238,7 +238,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import { Pause, Play } from "lucide-vue-next";
+import { Pause, Play } from "@lucide/vue";
 import type {
   DataTableColumns,
   DataTableRowKey,

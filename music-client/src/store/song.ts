@@ -18,6 +18,7 @@ export const useSongStore = defineStore("song", {
     singerName: "",
     lyric: "",
     isPlay: false,
+    playSource: "song" as "song" | "ai",
     volume: 0,
     duration: 0,
     curTime: 0,
@@ -56,6 +57,9 @@ export const useSongStore = defineStore("song", {
     setIsPlay(isPlay: boolean) {
       this.isPlay = isPlay;
     },
+    setPlaySource(playSource: "song" | "ai") {
+      this.playSource = playSource;
+    },
     setVolume(volume: number) {
       this.volume = volume;
     },
@@ -87,6 +91,7 @@ export const useSongStore = defineStore("song", {
       lyric,
       currentSongList,
       duration,
+      source = "song",
     }: {
       id: string | number;
       url: string;
@@ -97,10 +102,12 @@ export const useSongStore = defineStore("song", {
       lyric: any;
       currentSongList: any[];
       duration?: number | null;
+      source?: "song" | "ai";
     }) {
       this.setSongId(id);
       this.setSongUrl(url);
       this.setSongPic(pic);
+      this.setPlaySource(source);
       this.setCurrentPlayIndex(index);
       this.setSongTitle(songTitle);
       this.setSingerName(singerName);

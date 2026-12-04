@@ -38,10 +38,6 @@
 
 </div>
 
-<h3 align="center"><font color="red">Notice</font></h3>
-
-**I have always shared this project for technical learning purposes and do not charge for it (copyright belongs to me personally; you are welcome to use it for learning and sharing, but commercial use is not allowed). Please respect my work—thank you.**
-
 <br/>
 
 ## About
@@ -203,6 +199,68 @@ mvn clean spring-boot:run
 
 <br/>
 
+### 5. Configure AI Music Services (optional)
+
+The AI workshop talks to two external services: a chat/lyrics LLM and an audio generator. All settings come
+from `app.ai.*`; no model name, endpoint, or credential is hard-coded in Java. Override them with `APP_AI_*`
+environment variables when switching models or providers.
+
+The chat service supports two protocols, selected by `app.ai.llm.protocol`:
+
+- `openai` (default): `/chat/completions`; DeepSeek's official API uses this protocol and requires an API key
+- `ollama`: `/api/chat`, no API key
+
+**Local development** reads `music-server/.local/application-local.properties` (loaded automatically in the dev
+profile). Copy the template and fill in your values:
+
+```bash
+cp music-server/.local/application-local.properties.example music-server/.local/application-local.properties
+# edit the file with your endpoints, model name and credentials
+cd music-server && ./mvnw spring-boot:run
+```
+
+```properties
+# music-server/.local/application-local.properties (DeepSeek example)
+app.ai.llm.protocol=openai
+app.ai.llm.base-url=https://api.deepseek.com
+app.ai.llm.model=deepseek-chat
+app.ai.llm.api-key=sk-...
+app.ai.llm.unload-on-generate=false
+app.ai.music.base-url=<your audio generation service URL>
+```
+
+You can also set `APP_AI_*` environment variables instead; they take precedence over the config file.
+
+**Production / Docker** defaults to DeepSeek's official API. The API key must be supplied via environment:
+
+```bash
+APP_AI_LLM_API_KEY=sk-...          # required; a clear "not configured" error is returned when missing
+# The following are prod defaults and can be overridden
+APP_AI_LLM_PROTOCOL=openai
+APP_AI_LLM_BASE_URL=https://api.deepseek.com
+APP_AI_LLM_MODEL=deepseek-chat
+```
+
+> Ollama-specific `keep_alive` and the `/api/generate` model-unload call are only sent when `protocol=ollama`;
+> they are skipped under the OpenAI protocol.
+
+| Variable                        | Property                        | Purpose                                      | Local source            | prod default |
+| ------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------- | ------------ |
+| `APP_AI_LLM_PROTOCOL`           | `app.ai.llm.protocol`           | `ollama` (`/api/chat`) or `openai` (`/chat/completions`) | local config / env var  | `openai`     |
+| `APP_AI_LLM_MODEL`              | `app.ai.llm.model`              | Chat model name (with tag), **required**     | local config / env var  | `deepseek-chat` |
+| `APP_AI_LLM_BASE_URL`           | `app.ai.llm.base-url`           | Chat service root URL                        | local config / env var  | `https://api.deepseek.com` |
+| `APP_AI_LLM_API_KEY`            | `app.ai.llm.api-key`            | Bearer token; required for `openai`, empty for local Ollama | local config / env var | none, must be set |
+| `APP_AI_LLM_KEEP_ALIVE`         | `app.ai.llm.keep-alive`         | Model residency duration (Ollama only)       | `10m` / env var         | `10m`        |
+| `APP_AI_LLM_UNLOAD_ON_GENERATE` | `app.ai.llm.unload-on-generate` | Unload the chat model before generation (Ollama only) | local config / env var | `false`      |
+| `APP_AI_MUSIC_BASE_URL`         | `app.ai.music.base-url`         | Audio generation service root URL            | local config / env var  | none, must be set |
+| `APP_AI_AUDIO_TTL_HOURS`        | `app.ai.audio.ttl-hours`        | Hours to keep generated audio                | `24` / env var          | `24`         |
+| `APP_AI_HTTP_*_TIMEOUT_SECONDS` | `app.ai.http.*-timeout-seconds` | Connect / read / write timeouts (seconds)    | `5` / `300` / `30`      | same         |
+
+The `prod` profile uses the defaults in `application-prod.properties` and points to DeepSeek's official API. The API
+key has no default; when it is missing, AI endpoints fail with an explicit "not configured" message.
+
+<br/>
+
 ## FAQ
 
 | Symptom                      | Solution                                                                                                      |
@@ -232,6 +290,7 @@ After startup:
 | API     | http://localhost:8888 |
 
 Optional environment variables: `MYSQL_ROOT_PASSWORD`, `API_PUBLIC_URL` (backend URL baked into the frontend build at compile time; default `http://localhost:8888`).
+The AI workshop defaults to DeepSeek's official API: provide `APP_AI_LLM_API_KEY` (required) in `deploy/.env` or the environment; `APP_AI_LLM_BASE_URL` / `APP_AI_LLM_MODEL` default to `https://api.deepseek.com` / `deepseek-chat`. The audio generator still requires `APP_AI_MUSIC_BASE_URL`. To connect the container to a local Ollama on the host, set `APP_AI_LLM_PROTOCOL=ollama` and `APP_AI_LLM_BASE_URL=http://host.docker.internal:<Ollama port>`, using the port your service actually listens on. See "Configure AI Music Services" above for other settings.
 
 <br/>
 

@@ -77,34 +77,31 @@ export function formatDate(cellValue) {
   return year + "-" + month + "-" + day + " " + hours + ":" + minutes + ":" + seconds;
 }
 
-// 解析歌词
-export function parseLyric(text) {
-  let lines = text.split("\n");
-  const pattern = /\[\d{2}:\d{2}.(\d{3}|\d{2})\]/g;
-  const result = [];
+// 解析歌词：有时间戳按 LRC 处理；无时间戳（如 AI 生成歌词）按行返回，时间记为 -1
+export function parseLyric(text: string): Array<[number, string]> {
+  const lines = String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const timePattern = /\[\d{1,2}:\d{2}(?:[.:]\d{2,3})?\]/g;
+  const result: Array<[number, string]> = [];
 
-  // 对于歌词格式不对的特殊处理
-  if (!/\[.+\]/.test(text)) {
-    return [[0, text]];
-  }
-
-  while (!pattern.test(lines[0])) {
-    lines = lines.slice(1);
-  }
-
-  lines[lines.length - 1].length === 0 && lines.pop();
-  for (const item of lines) {
-    const time = item.match(pattern); // 存前面的时间段
-    const value = item.replace(pattern, ""); // 存歌词
-    for (const item1 of time) {
-      const t = item1.slice(1, -1).split(":");
-      if (value !== "") {
-        result.push([parseInt(t[0], 10) * 60 + parseFloat(t[1]), value]);
-      }
+  for (const line of lines) {
+    const stamps = line.match(timePattern);
+    if (!stamps) continue;
+    const content = line.replace(timePattern, "").trim();
+    if (!content) continue;
+    for (const stamp of stamps) {
+      const [minutes, seconds] = stamp.slice(1, -1).split(":");
+      result.push([Number(minutes) * 60 + Number(seconds), content]);
     }
   }
-  result.sort((a, b) => a[0] - b[0]);
-  return result;
+  if (result.length) return result.sort((a, b) => a[0] - b[0]);
+
+  // 无时间戳：过滤 [verse1] / [chorus] 这类整行结构标签，按行静态展示
+  return lines
+    .filter((line) => !/^\[[^\]]+\]$/.test(line))
+    .map((line) => [-1, line] as [number, string]);
 }
 
 // 解析播放时间
@@ -112,7 +109,7 @@ export function formatSeconds(value) {
   let theTime = parseInt(value);
   let theTime1 = 0;
   let theTime2 = 0;
-  if (theTime > 60) {
+  if (theTime >= 60) {
     theTime1 = parseInt((theTime / 60).toString()); // 分
     theTime = parseInt((theTime % 60).toString()); // 秒
     // 是否超过一个小时

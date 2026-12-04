@@ -3,3 +3,11 @@
 .cursor
 .agents
 skills-lock.json
+.worktrees/
+.superpowers/
+
+# 本地配置
+music-server/.local/*
+!music-server/.local/*.example
+# Docker 本地环境变量
+deploy/.env

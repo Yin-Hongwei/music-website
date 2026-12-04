@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import * as echarts from "echarts";
-import { FileText, Headphones, Mic2, User } from "lucide-vue-next";
+import { FileText, Headphones, Mic2, User } from "@lucide/vue";
 import { getAllSinger, getAllSong, getAllUser, getSongList } from "@/api";
 
 interface SexItem {

@@ -36,7 +36,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { DropdownOption } from "naive-ui";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-vue-next";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "@lucide/vue";
 import { useAppStore } from "@/stores/app";
 import { attachImageUrl } from "@/api/url";
 import { fetchAdminLogout } from "@/api/admin";

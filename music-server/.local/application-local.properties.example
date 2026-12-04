@@ -1,0 +1,11 @@
+# 模板：复制为 application-local.properties 后填入服务信息，dev 环境启动时会自动加载。
+#
+# 示例：DeepSeek 官方 API（OpenAI 兼容协议，需要 API Key）
+app.ai.llm.protocol=openai
+app.ai.llm.base-url=https://api.deepseek.com
+app.ai.llm.model=deepseek-chat
+app.ai.llm.api-key=<你的 API Key>
+app.ai.llm.unload-on-generate=false
+app.ai.music.base-url=<你的音频生成服务地址>
+#
+# 也可改用其它 OpenAI 兼容服务；若使用 Ollama，则设 protocol=ollama、无需 API Key。

@@ -35,22 +35,20 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
-import { KeyRound } from "lucide-vue-next";
+import { KeyRound } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import AuthLayout from "@/components/auth/AuthLayout.vue";
 import { useConfigureStore } from "@/store/configure";
 import { useUserStore } from "@/store/user";
 import { fetchSignIn } from "@/api/auth";
 import { elMessageTypeFromResponse } from "@/api/types";
-import { NavLabel, RouterName } from "@/enums";
+import { RouterName } from "@/enums";
 import { validatePassword } from "@/utils/validate";
 import { useAppActions } from "@/composables/useAppActions";
-import { useNavigation } from "@/composables/useNavigation";
 
 type LoginTab = "account" | "email";
 
 const { routerManager } = useAppActions();
-const { changeActiveNav } = useNavigation();
 const signInForm = ref(null);
 const userStore = useUserStore();
 const configureStore = useConfigureStore();
@@ -135,7 +133,6 @@ async function handleLoginIn() {
     userStore.setUsername(user.username);
     userStore.setUserPic(user.avatar);
     configureStore.setToken(true);
-    changeActiveNav(NavLabel.Home);
     routerManager(RouterName.Home, { path: RouterName.Home });
   }
 }

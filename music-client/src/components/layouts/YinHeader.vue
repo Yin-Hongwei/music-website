@@ -1,12 +1,13 @@
 <template>
   <header class="yin-header glass-chrome">
-    <div class="yin-header__inner">
+    <div ref="headerInnerRef" class="yin-header__inner">
       <div class="header-left">
         <svg class="header-logo" aria-hidden="true" @click="goHome">
           <use xlink:href="#icon-erji"></use>
         </svg>
         <div class="header-title" @click="goHome">{{ musicName }}</div>
         <el-menu
+          ref="navMenuRef"
           class="header-menu"
           mode="horizontal"
           :ellipsis="false"
@@ -17,6 +18,7 @@
             v-for="item in headerNavList"
             :key="item.path"
             :index="item.name"
+            :data-nav="item.name"
           >
             {{ item.name }}
           </el-menu-item>
@@ -35,6 +37,17 @@
 
       <div class="header-right">
         <div class="header-extra">
+          <router-link
+            class="header-ai-tab"
+            :class="{ 'is-active': activeNavName === AI_WORKSHOP_NAME }"
+            :data-nav="AI_WORKSHOP_NAME"
+            :data-indicator-inset="14"
+            to="/ai-music"
+          >
+            <Sparkles class="header-ai-tab__icon" />
+            <span class="header-ai-tab__label">AI 工坊</span>
+          </router-link>
+
           <el-menu
             v-if="!token"
             class="yin-sign-menu"
@@ -47,6 +60,7 @@
               v-for="item in signList"
               :key="item.path"
               :index="item.name"
+              :data-nav="item.name"
             >
               {{ item.name }}
             </el-menu-item>
@@ -68,15 +82,21 @@
           </el-dropdown>
         </div>
       </div>
+
+      <span
+        class="header-nav-indicator"
+        :class="{ 'is-ready': indicator.ready }"
+        :style="indicatorStyle"
+      />
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { ElMessage } from "element-plus";
-import { Search } from "lucide-vue-next";
-import { useRouter } from "vue-router";
+import { Search, Sparkles } from "@lucide/vue";
+import { useRoute, useRouter } from "vue-router";
 
 import { useConfigureStore } from "../../store/configure";
 import { useSearchStore } from "../../store/search";
@@ -84,39 +104,91 @@ import { useUserStore } from "../../store/user";
 import { attachImageUrl } from "../../utils";
 
 const router = useRouter();
+const route = useRoute();
 const userStore = useUserStore();
 const configureStore = useConfigureStore();
 const searchStore = useSearchStore();
 
 const musicName = "Yin-music";
+const HOME_PATH = "/";
+const AI_WORKSHOP_NAME = "AI 工坊";
+const SIGN_OUT = "0";
 const headerNavList = [
   { name: "首页", path: "/" },
   { name: "歌单", path: "/song-sheet" },
   { name: "歌手", path: "/singer" },
+  { name: "AI 广场", path: "/ai-square" },
 ];
 const signList = [{ name: "登录", path: "/sign-in" }];
 const menuList = [
   { name: "个人主页", path: "/personal" },
   { name: "设置", path: "/setting" },
-  { name: "退出", path: "0" },
+  { name: "退出", path: SIGN_OUT },
+];
+const navRoutes: Array<[prefix: string, name: string]> = [
+  ["/song-sheet", "歌单"],
+  ["/singer", "歌手"],
+  ["/ai-square", "AI 广场"],
+  ["/ai-music", AI_WORKSHOP_NAME],
+  ["/sign-in", "登录"],
 ];
 
 const keywords = ref("");
-const activeNavName = computed(() => configureStore.activeNavName);
+const activeNavName = computed(() => {
+  if (route.path === "/") return "首页";
+  return navRoutes.find(([prefix]) => route.path.startsWith(prefix))?.[1] ?? "";
+});
 const userPic = computed(() => userStore.userPic);
 const token = computed(() => configureStore.token);
 
-const HOME_NAME = "首页";
-const HOME_PATH = "/";
-const SIGN_OUT = "0";
+const headerInnerRef = ref<HTMLElement | null>(null);
+const indicator = ref({ left: 0, width: 0, ready: false });
 
-function goPage(toPath: string, activeName: string) {
-  configureStore.setActiveNavName(activeName);
-  router.push({ path: toPath });
+const indicatorStyle = computed(() => ({
+  left: `${indicator.value.left}px`,
+  width: `${indicator.value.width}px`,
+  opacity: indicator.value.ready ? 1 : 0,
+}));
+
+function syncIndicator() {
+  const root = headerInnerRef.value;
+  const item = activeNavName.value
+    ? root?.querySelector<HTMLElement>(`[data-nav="${activeNavName.value}"]`)
+    : null;
+  if (!root || !item) {
+    indicator.value = { ...indicator.value, ready: false };
+    return;
+  }
+  const rootRect = root.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  const inset = Math.min(
+    Number(item.dataset.indicatorInset ?? 20),
+    itemRect.width / 4
+  );
+  const next = {
+    left: itemRect.left - rootRect.left + inset,
+    width: itemRect.width - inset * 2,
+  };
+  if (!indicator.value.ready) {
+    indicator.value = { ...next, ready: false };
+    requestAnimationFrame(() => {
+      indicator.value = { ...indicator.value, ready: true };
+    });
+    return;
+  }
+  indicator.value = { ...next, ready: true };
 }
 
+watch(activeNavName, () => nextTick(syncIndicator), { flush: "post" });
+watch(token, () => nextTick(syncIndicator), { flush: "post" });
+onMounted(() => {
+  nextTick(syncIndicator);
+  window.addEventListener("resize", syncIndicator);
+});
+onBeforeUnmount(() => window.removeEventListener("resize", syncIndicator));
+
 function goHome() {
-  goPage(HOME_PATH, HOME_NAME);
+  router.push({ path: HOME_PATH });
 }
 
 function goMenuList(path: string) {
@@ -125,7 +197,7 @@ function goMenuList(path: string) {
     userStore.setUserId("");
     userStore.setUsername("");
     userStore.setUserPic("");
-    goPage(HOME_PATH, HOME_NAME);
+    router.push({ path: HOME_PATH });
   } else {
     router.push({ path });
   }
@@ -149,14 +221,14 @@ function goSearch() {
 function handleHeaderSelect(selectedName: string) {
   const target = headerNavList.find((item) => item.name === selectedName);
   if (target) {
-    goPage(target.path, target.name);
+    router.push({ path: target.path });
   }
 }
 
 function handleSignSelect(selectedName: string) {
   const target = signList.find((item) => item.name === selectedName);
   if (target) {
-    goPage(target.path, target.name);
+    router.push({ path: target.path });
   }
 }
 </script>
@@ -178,6 +250,7 @@ function handleSignSelect(selectedName: string) {
 }
 
 .yin-header__inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -209,6 +282,42 @@ function handleSignSelect(selectedName: string) {
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+.header-ai-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--surface-tertiary);
+  }
+
+  &.is-active {
+    background: var(--accent);
+    color: #fff;
+  }
+}
+
+.header-ai-tab__icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-ai-tab {
+    transition: none;
+  }
 }
 
 .header-logo {
@@ -256,6 +365,29 @@ function handleSignSelect(selectedName: string) {
   overflow-y: hidden;
 }
 
+.header-nav-indicator {
+  position: absolute;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.header-nav-indicator.is-ready {
+  transition:
+    left 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-nav-indicator.is-ready {
+    transition: none;
+  }
+}
+
 .header-menu::-webkit-scrollbar {
   display: none;
 }
@@ -277,11 +409,12 @@ function handleSignSelect(selectedName: string) {
 
   &.is-active {
     color: var(--foreground) !important;
+    font-weight: 600;
     border-bottom: none !important;
   }
 
-  &:hover {
-    color: var(--foreground) !important;
+  &:hover:not(.is-active) {
+    color: color-mix(in srgb, var(--foreground) 70%, transparent) !important;
   }
 }
 
@@ -343,6 +476,15 @@ function handleSignSelect(selectedName: string) {
     flex: 0 0 auto;
     position: relative;
     z-index: 3;
+  }
+
+  .header-ai-tab {
+    height: 30px;
+    padding: 0 10px;
+  }
+
+  .header-ai-tab__label {
+    display: none;
   }
 
   .header-right {

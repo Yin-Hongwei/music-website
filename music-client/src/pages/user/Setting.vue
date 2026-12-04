@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { Trash2 } from "lucide-vue-next";
+import { Trash2 } from "@lucide/vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import PersonalData from "./PersonalData.vue";
 import Password from "./Password.vue";

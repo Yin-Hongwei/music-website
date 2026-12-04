@@ -57,6 +57,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: "Banner", requiresAuth: true },
   },
   {
+    path: "/aiReview",
+    name: "aiReview",
+    component: () => import("@/pages/ai-review/AiReviewPage.vue"),
+    meta: { title: "AI 音乐审核", requiresAuth: true },
+  },
+  {
     path: "/",
     name: "signIn",
     component: () => import("@/pages/Login.vue"),

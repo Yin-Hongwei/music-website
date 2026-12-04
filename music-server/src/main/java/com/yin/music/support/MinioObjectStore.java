@@ -4,8 +4,8 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.StreamUtils;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
@@ -33,7 +33,7 @@ public class MinioObjectStore {
         }
         try (InputStream in = minioClient.getObject(
                 GetObjectArgs.builder().bucket(bucketName).object(objectKey).build())) {
-            return IOUtils.toByteArray(in);
+            return StreamUtils.copyToByteArray(in);
         } catch (Exception e) {
             log.debug("MinIO getObject skipped for {}: {}", objectKey, e.getMessage());
             return null;

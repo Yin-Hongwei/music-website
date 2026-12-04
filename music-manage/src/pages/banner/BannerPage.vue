@@ -41,13 +41,7 @@
       style="width: 520px"
       @after-leave="resetFormDraft"
     >
-      <n-form
-        ref="formRef"
-        label-placement="left"
-        label-width="80"
-        :model="form"
-        :rules="rules"
-      >
+      <n-form label-placement="left" label-width="80" :model="form">
         <n-form-item label="图片">
           <n-space align="center">
             <n-image
@@ -69,7 +63,7 @@
             </n-upload>
           </n-space>
         </n-form-item>
-        <n-form-item label="标题" path="title">
+        <n-form-item label="标题">
           <n-input
             v-model:value="form.title"
             maxlength="50"
@@ -77,7 +71,7 @@
             placeholder="请输入轮播图标题"
           />
         </n-form-item>
-        <n-form-item label="跳转地址" path="url">
+        <n-form-item label="跳转地址">
           <n-input
             v-model:value="form.url"
             placeholder="例如：https://example.com"
@@ -105,8 +99,6 @@ import { computed, h, reactive, ref } from "vue";
 import type {
   DataTableColumns,
   DataTableRowKey,
-  FormInst,
-  FormRules,
   UploadFileInfo,
 } from "naive-ui";
 import { NButton, NImage } from "naive-ui";
@@ -152,7 +144,6 @@ const saving = ref(false);
 const delVisible = ref(false);
 const deleteIds = ref<number[]>([]);
 const localPreview = ref("");
-const formRef = ref<FormInst | null>(null);
 const form = reactive({
   id: 0,
   pic: "",
@@ -160,10 +151,6 @@ const form = reactive({
   url: "",
 });
 const uploadUrl = getBannerAddUploadUrl();
-
-const rules: FormRules = {
-  title: { required: true, message: "请输入标题", trigger: "blur" },
-};
 
 const image = (pic?: string) => (pic?.trim() ? attachImageUrl(pic) : "");
 const previewSrc = computed(() => localPreview.value || image(form.pic));
@@ -234,7 +221,6 @@ function resetFormDraft() {
   form.pic = "";
   form.title = "";
   form.url = "";
-  formRef.value?.restoreValidation();
 }
 
 function beforeFormUpload({ file }: { file: UploadFileInfo }) {
@@ -318,11 +304,6 @@ function openEditDialog(row: Banner) {
 }
 
 async function saveForm() {
-  try {
-    await formRef.value?.validate();
-  } catch {
-    return;
-  }
   if (!form.id || !form.pic) {
     message.warning("请先上传轮播图图片");
     return;

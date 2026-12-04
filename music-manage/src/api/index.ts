@@ -15,3 +15,4 @@ export * from "./singer";
 export * from "./song";
 export * from "./songSheet";
 export * from "./listSong";
+export * from "./aiReview";

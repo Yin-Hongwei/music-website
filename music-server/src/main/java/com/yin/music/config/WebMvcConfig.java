@@ -97,6 +97,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/img/swiper/**")
                 .addResourceLocations(mediaProperties.resourceLocation(mediaProperties.imgDir("swiper")))
                 .setCachePeriod(3600);
+        registry.addResourceHandler("/ai-audio/**")
+                .addResourceLocations(mediaProperties.resourceLocation(mediaProperties.dataDir("ai-audio")))
+                .setCachePeriod(3600);
     }
 
     @Override

@@ -2,9 +2,15 @@
   <main class="lyric-page">
     <section class="lyric-content">
       <section class="lyric-track">
-        <div class="lyric-panel">
+        <div class="lyric-panel" :class="{ 'is-static': !hasTiming }">
           <transition-group name="lyric-fade">
-            <ul :style="{ top: lrcTop }" class="has-lyric" v-if="lyricArr.length" key="has-lyric">
+            <ul
+              :style="{ top: lrcTop }"
+              class="has-lyric"
+              :class="{ 'is-static': !hasTiming }"
+              v-if="lyricArr.length"
+              key="has-lyric"
+            >
               <li
                 v-for="(item, index) in lyricArr"
                 :key="index"
@@ -45,6 +51,7 @@ const songStore = useSongStore();
 type LyricLine = [number, string];
 
 const lyricArr = ref<LyricLine[]>([]); // 当前歌曲的歌词（每行一句）
+const hasTiming = ref(false); // 是否带时间戳（AI 歌词为纯文本，静态展示）
 const activeLyricIndex = ref(-1);
 const lyricLineHeight = ref(54);
 const lyricScrollOffset = 50;
@@ -57,9 +64,10 @@ const songTitle = computed(() => songStore.songTitle); // 歌名
 const singerName = computed(() => songStore.singerName); // 歌手名
 const songPic = computed(() => songStore.songPic); // 歌曲图片
 
-const lrcTop = computed(
-  () =>
-    `${-Math.max(activeLyricIndex.value, 0) * lyricLineHeight.value + lyricScrollOffset}px`,
+const lrcTop = computed(() =>
+  hasTiming.value
+    ? `${-Math.max(activeLyricIndex.value, 0) * lyricLineHeight.value + lyricScrollOffset}px`
+    : "0px",
 );
 
 /** 将一行歌词拆成「一句一行」，并在本行与下一行时间之间插值 */
@@ -126,7 +134,7 @@ function resolveLyricText(): string {
 }
 
 function syncActiveLyricIndex(time: number) {
-  if (!lyricArr.value.length) {
+  if (!hasTiming.value || !lyricArr.value.length) {
     activeLyricIndex.value = -1;
     return;
   }
@@ -149,7 +157,8 @@ function resolveCurrentLyric() {
   }
   const lyricText = resolveLyricText();
   const parsed = lyricText ? parseLyric(lyricText) : [];
-  lyricArr.value = expandLyricOneSentencePerLine(parsed);
+  hasTiming.value = parsed.some(([time]) => time >= 0);
+  lyricArr.value = hasTiming.value ? expandLyricOneSentencePerLine(parsed) : parsed;
   syncActiveLyricIndex(curTime.value);
 }
 
@@ -158,7 +167,7 @@ watch([songId, lyric], resolveCurrentLyric, { immediate: true });
 watch(curTime, syncActiveLyricIndex, { immediate: true });
 
 function seekToLyric(seconds: number) {
-  if (Number.isNaN(seconds) || seconds < 0) return;
+  if (!hasTiming.value || Number.isNaN(seconds) || seconds < 0) return;
   songStore.setChangeTime(seconds);
 }
 </script>
@@ -230,6 +239,11 @@ function seekToLyric(seconds: number) {
     #000 calc(100% - 56px),
     transparent 100%
   );
+
+  &.is-static {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
 }
 
 .has-lyric {
@@ -263,6 +277,11 @@ function seekToLyric(seconds: number) {
       color: var(--foreground);
       font-weight: 700;
     }
+  }
+
+  &.is-static li {
+    color: rgba(29, 29, 31, 0.55);
+    cursor: default;
   }
 }
 

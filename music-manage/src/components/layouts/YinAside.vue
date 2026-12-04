@@ -16,7 +16,7 @@ import { computed, h } from "vue";
 import type { Component } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { MenuOption } from "naive-ui";
-import { ChartPie, Mic2, FileText, User, Image } from "lucide-vue-next";
+import { ChartPie, Mic2, FileText, User, Image, Music2 } from "@lucide/vue";
 
 interface AsideMenuItem {
   key: string;
@@ -30,6 +30,7 @@ const defaultAsideMenuItems: AsideMenuItem[] = [
   { key: "singer", label: "歌手管理", icon: Mic2 },
   { key: "songList", label: "歌单管理", icon: FileText },
   { key: "banner", label: "Banner管理", icon: Image },
+  { key: "aiReview", label: "AI 音乐审核", icon: Music2 },
 ];
 
 const props = defineProps<{

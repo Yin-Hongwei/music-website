@@ -30,7 +30,7 @@
 <script lang="ts" setup>
 import { ref, toRefs, computed, reactive, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { ThumbsUp, Trash2 } from "lucide-vue-next";
+import { ThumbsUp, Trash2 } from "@lucide/vue";
 import { useUserStore } from "../../store/user";
 import {
   fetchDeleteComment,

@@ -82,6 +82,7 @@
 
       <div class="playbar__actions">
         <button
+          v-if="!isAiTrack"
           type="button"
           class="playbar__icon-btn"
           :class="{ 'is-accent': isCollection }"
@@ -91,6 +92,7 @@
           <Heart :fill="isCollection ? 'currentColor' : 'none'" />
         </button>
         <button
+          v-if="!isAiTrack"
           type="button"
           class="playbar__icon-btn hide-mobile"
           aria-label="评论"
@@ -141,7 +143,7 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import YinAudio from "@/components/player/YinAudio.vue";
 import { useConfigureStore } from "../../store/configure";
 import { useUserStore } from "../../store/user";
@@ -202,6 +204,7 @@ const currentPlayList = computed(() => songStore.currentPlayList);
 const currentPlayIndex = computed(() => songStore.currentPlayIndex);
 const autoNext = computed(() => songStore.autoNext);
 const playMode = computed(() => songStore.playMode);
+const isAiTrack = computed(() => songStore.playSource === "ai");
 const playModeIcon = computed(() => {
   if (playMode.value === PLAY_MODE_SINGLE_LOOP) return Repeat1;
   if (playMode.value === PLAY_MODE_SHUFFLE) return Shuffle;
@@ -230,6 +233,10 @@ watch(autoNext, () => {
 });
 
 async function initCollection() {
+  if (isAiTrack.value) {
+    isCollection.value = false;
+    return;
+  }
   if (!checkStatus(false)) return;
   const result = await fetchCollectionStatus({
     userId: userId.value,
@@ -318,6 +325,7 @@ function toPlay(url: string) {
     lyric: song.lyric,
     currentSongList: currentPlayList.value,
     duration: song.duration,
+    source: song.source,
   });
 }
 
@@ -467,12 +475,12 @@ onMounted(() => {
 
 .playbar__cover-wrap {
   position: relative;
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
   background: var(--surface-tertiary);
@@ -540,16 +548,16 @@ onMounted(() => {
 }
 
 .playbar__controls .playbar__icon-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .playbar__play-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   margin: 0 2px;
   padding: 0;
   border: 0;
@@ -565,8 +573,8 @@ onMounted(() => {
 }
 
 .playbar__play-icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 
@@ -618,9 +626,9 @@ onMounted(() => {
   }
 
   .playbar__cover-wrap {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
     border-radius: 8px;
   }
 
@@ -630,16 +638,6 @@ onMounted(() => {
 
   .playbar__controls {
     gap: 0;
-  }
-
-  .playbar__play-btn {
-    width: 40px;
-    height: 40px;
-  }
-
-  .playbar__play-icon {
-    width: 18px;
-    height: 18px;
   }
 
   .hide-mobile {

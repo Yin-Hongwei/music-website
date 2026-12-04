@@ -14,16 +14,6 @@ declare module "vue/types/vue" {
   }
 }
 
-declare module "@vue/runtime-core" {
-  interface State {
-    count: number;
-  }
-
-  interface ComponentCustomProperties {
-    $store: import("vuex").Store<State>;
-  }
-}
-
 // `<script setup>` compiler macros（部分 IDE/ts-plugin 无法识别编译器宏）
 // 返回 any，避免仅依赖不完整 ExtractPropTypes 时 props 字段类型异常
 declare function defineProps<T = any>(props?: T): any;
