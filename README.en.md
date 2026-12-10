@@ -64,20 +64,14 @@ music-website/
 ## Preview
 
 <b>Client screenshots</b>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-161311.png" width="100%" alt="Home"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160603.png" width="100%" alt="Song sheets"/></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160257.png" width="100%" alt="Singer detail"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160319.png" width="100%" alt="Player"/></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160333.png" width="100%" alt="Lyrics"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160525.png" width="100%" alt="Search"/></td>
-  </tr>
-</table>
+
+![Home](./docs/assets/screenshot-20260721-161311.png)
+![Playlists](./docs/assets/screenshot-20260721-160257.png)
+![Artists](./docs/assets/screenshot-20260721-160319.png)
+![Artists](./docs/assets/screenshot-20260721-160319.png)
+![Artist detail](./docs/assets/screenshot-20260721-160525.png)
+![Lyrics](./docs/assets/screenshot-20260721-160333.png)
+![AI Studio](./docs/assets/screenshot-20261210-162311.png)
 
 <br/>
 <b>Admin screenshots</b>
@@ -108,23 +102,26 @@ music-website/
 
 ## Tech Stack
 
-| Layer        | Technologies                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------- |
-| **Backend**  | Spring Boot · MyBatis · Redis · Local media storage (`music-server/data`)                             |
-| **Frontend** | Vue 3 · TypeScript · Vue Router · Pinia · Axios · Element Plus (client) / Naive UI (admin)          |
-| **Deploy**   | Docker · Docker Compose                                                                               |
+| Layer        | Technologies                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| **Backend**  | Spring Boot · MyBatis · Redis · Local media storage (`music-server/data`)                        |
+| **Frontend** | Vue 3 · TypeScript · Vue Router · Pinia · Axios · Element Plus (client) / Naive UI (admin)       |
+| **AI**       | Ollama or any OpenAI-compatible LLM (chat/lyrics) · ACE-Step 1.5 (audio generation, self-hosted) |
+| **Deploy**   | Docker · Docker Compose                                                                          |
 
 <br/>
 
 ## Development Environment
 
-| Tool    | Version                                                                                                |
-| ------- | ------------------------------------------------------------------------------------------------------ |
-| JDK     | 8+ (e.g. jdk-8u141)                                                                                    |
-| MySQL   | 8.0+                                                                                                   |
-| Redis   | 5.0.8+, or [run Redis with Docker](<https://nanshaws.github.io/docker/docker启动redis(完美过程).html>) |
-| Node.js | 16+                                                                                                    |
-| IDE     | IntelliJ IDEA / VS Code                                                                                |
+| Tool                   | Version                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| JDK                    | 8+ (e.g. jdk-8u141)                                                                                                            |
+| Maven                  | 3.6+                                                                                                                           |
+| MySQL                  | 8.0+                                                                                                                           |
+| Redis                  | 5.0.8+, or [run Redis with Docker](<https://nanshaws.github.io/docker/docker启动redis(完美过程).html>)                         |
+| Node.js                | 16+                                                                                                                            |
+| AI services (optional) | Chat: Ollama or any OpenAI-compatible LLM (cloud API works too); audio: self-hosted ACE-Step 1.5 (needs Python 3.11–3.12 + uv) |
+| IDE                    | IntelliJ IDEA / VS Code                                                                                                        |
 
 <br/>
 
@@ -160,30 +157,26 @@ music-server/data/song/
 ### 3. Configure the database
 
 1. Create a database in MySQL and import `sql/yin_music.sql`
-2. Edit `music-server/src/main/resources/application-dev.properties` and update `spring.datasource.username` and `spring.datasource.password` (the `dev` profile is active by default; see `application.properties`)
+2. The backend connects to `localhost:3306/yin_music` as `root/123456` by default (the `dev` profile is active by default; see `application.properties`). If your local credentials differ, override `spring.datasource.username` / `spring.datasource.password` in `music-server/.local/application-local.properties` (template: the `.example` file in the same directory). Do not edit `application-dev.properties`.
 
 ### 4. Start services
 
 Start each service in the following order (you can use separate terminal windows):
 
-| Service          | Directory      | Command                                                   |
-| ---------------- | -------------- | --------------------------------------------------------- |
-| **Backend API**  | `music-server` | `./mvnw clean spring-boot:run` (use `mvnw.cmd` on Windows) |
-| **Redis**        | —              | `redis-server`                                            |
-| **Web client**   | `music-client` | `npm install && npm run serve`                            |
-| **Admin panel**  | `music-manage` | `npm install && npm run serve`                            |
+| Service                 | Directory      | Command                                                         |
+| ----------------------- | -------------- | --------------------------------------------------------------- |
+| **Redis**               | —              | `redis-server`                                                  |
+| **Backend API**         | `music-server` | `mvn clean spring-boot:run`                                     |
+| **Web client**          | `music-client` | `npm install && npm run serve`                                  |
+| **Admin panel**         | `music-manage` | `npm install && npm run serve`                                  |
+| **Ollama** (optional)   | —              | `ollama serve`                                                  |
+| **ACE-Step** (optional) | repo root      | `nohup scripts/start-ace-step.sh > /tmp/acestep-api.log 2>&1 &` |
 
 <details>
 <summary><b>Backend startup commands</b></summary>
 
 ```bash
-# macOS / Linux (recommended — uses the project's Maven Wrapper)
-./mvnw clean spring-boot:run
-
-# Windows (recommended)
-mvnw.cmd clean spring-boot:run
-
-# Alternative: if Maven is installed locally
+# This repo does not ship a working Maven Wrapper; install Maven 3.6+ first
 mvn clean spring-boot:run
 ```
 
@@ -197,67 +190,52 @@ mvn clean spring-boot:run
 
 </details>
 
+After startup: client at `http://localhost:8080`, admin at `8080` by default too (vue-cli automatically picks the next free port if it is taken—check the terminal output), API at `http://localhost:8888`.
+
 <br/>
 
 ### 5. Configure AI Music Services (optional)
 
-The AI workshop talks to two external services: a chat/lyrics LLM and an audio generator. All settings come
-from `app.ai.*`; no model name, endpoint, or credential is hard-coded in Java. Override them with `APP_AI_*`
-environment variables when switching models or providers.
+The AI workshop needs a chat/lyrics LLM and an audio generation service. Without them, every other feature still starts normally.
 
-The chat service supports two protocols, selected by `app.ai.llm.protocol`:
+**Chat / lyrics (pick one)**
 
-- `openai` (default): `/chat/completions`; DeepSeek's official API uses this protocol and requires an API key
-- `ollama`: `/api/chat`, no API key
+- Cloud: any OpenAI-compatible service (e.g. DeepSeek); nothing to install locally, just set `api-key`
+- Local: [Ollama](https://ollama.com) — `ollama pull <model>` then `ollama serve`
 
-**Local development** reads `music-server/.local/application-local.properties` (loaded automatically in the dev
-profile). Copy the template and fill in your values:
+**Audio generation (not bundled; a self-hosted ACE-Step instance is required)**
+
+Requires Python 3.11–3.12 and [uv](https://docs.astral.sh/uv/). The example installs to `~/ACE-Step-1.5`; any directory works:
+
+```bash
+git clone https://github.com/ACE-Music/ACE-Step-1.5.git ~/ACE-Step-1.5
+cd ~/ACE-Step-1.5 && uv sync
+```
+
+Start it from the repo root (models download automatically on first run; the first generation request lazy-loads them in about 1 minute, and generation itself takes several minutes — a 10-second clip took about 4 minutes in testing):
+
+```bash
+nohup scripts/start-ace-step.sh > /tmp/acestep-api.log 2>&1 &
+```
+
+The script looks for `~/ACE-Step-1.5` by default; install elsewhere and set `ACESTEP_DIR=<install dir>`.
+
+**Configuration**
 
 ```bash
 cp music-server/.local/application-local.properties.example music-server/.local/application-local.properties
-# edit the file with your endpoints, model name and credentials
-cd music-server && ./mvnw spring-boot:run
 ```
 
 ```properties
-# music-server/.local/application-local.properties (DeepSeek example)
+# DeepSeek official API + local ACE-Step (template default example)
 app.ai.llm.protocol=openai
 app.ai.llm.base-url=https://api.deepseek.com
 app.ai.llm.model=deepseek-chat
 app.ai.llm.api-key=sk-...
-app.ai.llm.unload-on-generate=false
-app.ai.music.base-url=<your audio generation service URL>
+app.ai.music.base-url=http://127.0.0.1:8001
 ```
 
-You can also set `APP_AI_*` environment variables instead; they take precedence over the config file.
-
-**Production / Docker** defaults to DeepSeek's official API. The API key must be supplied via environment:
-
-```bash
-APP_AI_LLM_API_KEY=sk-...          # required; a clear "not configured" error is returned when missing
-# The following are prod defaults and can be overridden
-APP_AI_LLM_PROTOCOL=openai
-APP_AI_LLM_BASE_URL=https://api.deepseek.com
-APP_AI_LLM_MODEL=deepseek-chat
-```
-
-> Ollama-specific `keep_alive` and the `/api/generate` model-unload call are only sent when `protocol=ollama`;
-> they are skipped under the OpenAI protocol.
-
-| Variable                        | Property                        | Purpose                                      | Local source            | prod default |
-| ------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------- | ------------ |
-| `APP_AI_LLM_PROTOCOL`           | `app.ai.llm.protocol`           | `ollama` (`/api/chat`) or `openai` (`/chat/completions`) | local config / env var  | `openai`     |
-| `APP_AI_LLM_MODEL`              | `app.ai.llm.model`              | Chat model name (with tag), **required**     | local config / env var  | `deepseek-chat` |
-| `APP_AI_LLM_BASE_URL`           | `app.ai.llm.base-url`           | Chat service root URL                        | local config / env var  | `https://api.deepseek.com` |
-| `APP_AI_LLM_API_KEY`            | `app.ai.llm.api-key`            | Bearer token; required for `openai`, empty for local Ollama | local config / env var | none, must be set |
-| `APP_AI_LLM_KEEP_ALIVE`         | `app.ai.llm.keep-alive`         | Model residency duration (Ollama only)       | `10m` / env var         | `10m`        |
-| `APP_AI_LLM_UNLOAD_ON_GENERATE` | `app.ai.llm.unload-on-generate` | Unload the chat model before generation (Ollama only) | local config / env var | `false`      |
-| `APP_AI_MUSIC_BASE_URL`         | `app.ai.music.base-url`         | Audio generation service root URL            | local config / env var  | none, must be set |
-| `APP_AI_AUDIO_TTL_HOURS`        | `app.ai.audio.ttl-hours`        | Hours to keep generated audio                | `24` / env var          | `24`         |
-| `APP_AI_HTTP_*_TIMEOUT_SECONDS` | `app.ai.http.*-timeout-seconds` | Connect / read / write timeouts (seconds)    | `5` / `300` / `30`      | same         |
-
-The `prod` profile uses the defaults in `application-prod.properties` and points to DeepSeek's official API. The API
-key has no default; when it is missing, AI endpoints fail with an explicit "not configured" message.
+For a local Ollama, set `protocol=ollama`, `base-url=http://127.0.0.1:11434` and `model=<model name>`; no `api-key` needed. `APP_AI_*` environment variables take precedence over the file.
 
 <br/>
 
@@ -290,7 +268,7 @@ After startup:
 | API     | http://localhost:8888 |
 
 Optional environment variables: `MYSQL_ROOT_PASSWORD`, `API_PUBLIC_URL` (backend URL baked into the frontend build at compile time; default `http://localhost:8888`).
-The AI workshop defaults to DeepSeek's official API: provide `APP_AI_LLM_API_KEY` (required) in `deploy/.env` or the environment; `APP_AI_LLM_BASE_URL` / `APP_AI_LLM_MODEL` default to `https://api.deepseek.com` / `deepseek-chat`. The audio generator still requires `APP_AI_MUSIC_BASE_URL`. To connect the container to a local Ollama on the host, set `APP_AI_LLM_PROTOCOL=ollama` and `APP_AI_LLM_BASE_URL=http://host.docker.internal:<Ollama port>`, using the port your service actually listens on. See "Configure AI Music Services" above for other settings.
+The AI workshop is optional: provide `APP_AI_LLM_API_KEY` and `APP_AI_MUSIC_BASE_URL` in `deploy/.env` (template: `deploy/.env.example`).
 
 <br/>
 

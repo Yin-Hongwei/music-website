@@ -64,20 +64,14 @@ music-website/
 ## 项目预览
 
 <b>前台截图</b>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-161311.png" width="100%" alt="前台首页"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160603.png" width="100%" alt="歌单列表"/></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160257.png" width="100%" alt="歌手详情"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160319.png" width="100%" alt="播放器"/></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160333.png" width="100%" alt="歌词页"/></td>
-    <td width="50%" align="center"><img src="./docs/assets/screenshot-20260721-160525.png" width="100%" alt="搜索页"/></td>
-  </tr>
-</table>
+
+![前台首页](./docs/assets/screenshot-20260721-161311.png)
+![歌单列表](./docs/assets/screenshot-20260721-160257.png)
+![歌手列表](./docs/assets/screenshot-20260721-160319.png)
+![歌手列表](./docs/assets/screenshot-20260721-160319.png)
+![歌手详情](./docs/assets/screenshot-20260721-160525.png)
+![歌词页](./docs/assets/screenshot-20260721-160333.png)
+![AI工坊](./docs/assets/screenshot-20261210-162311.png)
 
 <br/>
 <b>后台截图</b>
@@ -112,19 +106,22 @@ music-website/
 | -------- | -------------------------------------------------------------------------------------------- |
 | **后端** | Spring Boot · MyBatis · Redis · 本地媒体存储（`music-server/data`）                          |
 | **前端** | Vue 3 · TypeScript · Vue Router · Pinia · Axios · Element Plus（客户端）/ Naive UI（管理端） |
+| **AI**   | Ollama 或任意 OpenAI 兼容 LLM（对话/作词）· ACE-Step 1.5（音频生成，需本地自部署）           |
 | **部署** | Docker · Docker Compose                                                                      |
 
 <br/>
 
 ## 开发环境
 
-| 环境    | 版本                                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------------ |
-| JDK     | 8+（如 jdk-8u141）                                                                                     |
-| MySQL   | 8.0+                                                                                                   |
-| Redis   | 5.0.8+，或使用 [Docker 启动 Redis](<https://nanshaws.github.io/docker/docker启动redis(完美过程).html>) |
-| Node.js | 16+                                                                                                    |
-| IDE     | IntelliJ IDEA / VS Code                                                                                |
+| 环境            | 版本                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| JDK             | 8+（如 jdk-8u141）                                                                                           |
+| Maven           | 3.6+                                                                                                         |
+| MySQL           | 8.0+                                                                                                         |
+| Redis           | 5.0.8+，或使用 [Docker 启动 Redis](<https://nanshaws.github.io/docker/docker启动redis(完美过程).html>)       |
+| Node.js         | 16+                                                                                                          |
+| AI 服务（可选） | 对话：Ollama 或任意 OpenAI 兼容 LLM（可走云端 API）；音频：ACE-Step 1.5 本地部署（需 Python 3.11–3.12 + uv） |
+| IDE             | IntelliJ IDEA / VS Code                                                                                      |
 
 <br/>
 
@@ -160,30 +157,26 @@ music-server/data/song/
 ### 3. 配置数据库
 
 1. 在 MySQL 中创建数据库，并导入 `sql/yin_music.sql`
-2. 编辑 `music-server/src/main/resources/application-dev.properties`，修改 `spring.datasource.username` 与 `spring.datasource.password`（默认激活 `dev` profile，见 `application.properties`）
+2. 后端默认以 `root/123456` 连接 `localhost:3306/yin_music`（默认激活 `dev` profile，见 `application.properties`）。本机账号密码不同时，在 `music-server/.local/application-local.properties` 中覆盖 `spring.datasource.username` / `spring.datasource.password`（模板见同目录 `.example`），不要直接修改 `application-dev.properties`
 
 ### 4. 启动服务
 
 按以下顺序启动各服务（可开多个终端窗口）：
 
-| 服务           | 目录           | 命令                                                      |
-| -------------- | -------------- | --------------------------------------------------------- |
-| **后端 API**   | `music-server` | `./mvnw clean spring-boot:run`（Windows 使用 `mvnw.cmd`） |
-| **Redis**      | —              | `redis-server`                                            |
-| **前台客户端** | `music-client` | `npm install && npm run serve`                            |
-| **管理后台**   | `music-manage` | `npm install && npm run serve`                            |
+| 服务                 | 目录           | 命令                                                            |
+| -------------------- | -------------- | --------------------------------------------------------------- |
+| **Redis**            | —              | `redis-server`                                                  |
+| **后端 API**         | `music-server` | `mvn clean spring-boot:run`                                     |
+| **前台客户端**       | `music-client` | `npm install && npm run serve`                                  |
+| **管理后台**         | `music-manage` | `npm install && npm run serve`                                  |
+| **Ollama**（可选）   | —              | `ollama serve`                                                  |
+| **ACE-Step**（可选） | 仓库根目录     | `nohup scripts/start-ace-step.sh > /tmp/acestep-api.log 2>&1 &` |
 
 <details>
 <summary><b>后端启动命令详情</b></summary>
 
 ```bash
-# macOS / Linux（推荐，使用项目自带 Maven Wrapper）
-./mvnw clean spring-boot:run
-
-# Windows（推荐）
-mvnw.cmd clean spring-boot:run
-
-# 备选：本机已安装 Maven 时
+# 本仓库未内置可用的 Maven Wrapper，需先安装 Maven 3.6+
 mvn clean spring-boot:run
 ```
 
@@ -197,65 +190,52 @@ mvn clean spring-boot:run
 
 </details>
 
+启动后访问：前台 `http://localhost:8080`，管理端默认同样为 `8080`（端口被占用时 vue-cli 会自动顺延，以终端输出为准），后端 API `http://localhost:8888`。
+
 <br/>
 
 ### 5. 配置 AI 音乐服务（可选）
 
-AI 工坊依赖「对话/作词（LLM）」与「音频生成」两个外部服务。相关参数统一由 `app.ai.*` 注入，
-代码里不写死模型名、服务地址或凭据；换模型 / 换服务商只需改配置或设环境变量，不必改代码重新打包。
+AI 工坊需要「对话/作词」与「音频生成」两个服务，不配置不影响其它功能。
 
-对话服务支持两种协议，由 `app.ai.llm.protocol` 切换：
+**对话 / 作词（二选一）**
 
-- `openai`（默认）：调用 `/chat/completions`，DeepSeek 官方 API 使用该协议，必须配置 API Key
-- `ollama`：调用 `/api/chat`，无需 API Key
+- 云端：任意 OpenAI 兼容服务（如 DeepSeek），本地无需安装，配置里填 `api-key` 即可
+- 本地：安装 [Ollama](https://ollama.com)，`ollama pull <模型名>` 后 `ollama serve`
 
-**本地开发**从 `music-server/.local/application-local.properties` 读取配置（dev 启动时自动加载），首次使用可复制模板：
+**音频生成（本项目不内置，必须自部署一个 ACE-Step 实例）**
+
+需要 Python 3.11–3.12 与 [uv](https://docs.astral.sh/uv/)（示例装在 `~/ACE-Step-1.5`，可放任意目录）：
+
+```bash
+git clone https://github.com/ACE-Music/ACE-Step-1.5.git ~/ACE-Step-1.5
+cd ~/ACE-Step-1.5 && uv sync
+```
+
+在仓库根目录启动（首次运行自动下载模型；首次生成请求需懒加载模型约 1 分钟，生成本身视时长与机器而定，10 秒音频实测约 4 分钟）：
+
+```bash
+nohup scripts/start-ace-step.sh > /tmp/acestep-api.log 2>&1 &
+```
+
+脚本默认从 `~/ACE-Step-1.5` 启动；装在其他目录时用 `ACESTEP_DIR=<安装目录>` 指定。
+
+**配置**
 
 ```bash
 cp music-server/.local/application-local.properties.example music-server/.local/application-local.properties
-# 编辑该文件，填入你的服务地址、模型名与凭据
-cd music-server && ./mvnw spring-boot:run
 ```
 
 ```properties
-# music-server/.local/application-local.properties（DeepSeek 示例）
+# 对话用 DeepSeek 官方 API + 本机 ACE-Step（模板默认示例）
 app.ai.llm.protocol=openai
 app.ai.llm.base-url=https://api.deepseek.com
 app.ai.llm.model=deepseek-chat
 app.ai.llm.api-key=sk-...
-app.ai.llm.unload-on-generate=false
-app.ai.music.base-url=<你的音频生成服务地址>
+app.ai.music.base-url=http://127.0.0.1:8001
 ```
 
-也可以直接设 `APP_AI_*` 环境变量，优先级高于配置文件。
-
-**生产 / Docker 部署**：`prod` profile 默认连接 DeepSeek 官方 API，API Key 必须通过环境变量提供：
-
-```bash
-APP_AI_LLM_API_KEY=sk-...          # 必填；缺失时接口返回明确的「未配置」错误
-# 以下为 prod 默认值，可按需覆盖
-APP_AI_LLM_PROTOCOL=openai
-APP_AI_LLM_BASE_URL=https://api.deepseek.com
-APP_AI_LLM_MODEL=deepseek-chat
-```
-
-> Ollama 专有的 `keep_alive` 与 `/api/generate` 卸载模型请求只在 `protocol=ollama` 时发送，
-> 切到 OpenAI 协议不会调用这些接口。
-
-| 环境变量                          | 对应配置                            | 说明                                        | 本地值来源              | prod 默认值   |
-| --------------------------------- | ----------------------------------- | ------------------------------------------- | ----------------------- | ------------- |
-| `APP_AI_LLM_PROTOCOL`             | `app.ai.llm.protocol`               | `ollama`（`/api/chat`）或 `openai`（`/chat/completions`） | 本地配置 / 环境变量     | `openai`      |
-| `APP_AI_LLM_MODEL`                | `app.ai.llm.model`                  | 对话模型名（含标签），**必填**              | 本地配置 / 环境变量     | `deepseek-chat` |
-| `APP_AI_LLM_BASE_URL`             | `app.ai.llm.base-url`               | 对话服务根地址                              | 本地配置 / 环境变量     | `https://api.deepseek.com` |
-| `APP_AI_LLM_API_KEY`              | `app.ai.llm.api-key`                | Bearer 凭据；`openai` 协议必填，Ollama 本地服务留空 | 本地配置 / 环境变量     | 无，必须显式设置 |
-| `APP_AI_LLM_KEEP_ALIVE`           | `app.ai.llm.keep-alive`             | 模型驻留时长（仅 Ollama 协议）              | `10m` / 环境变量        | `10m`         |
-| `APP_AI_LLM_UNLOAD_ON_GENERATE`   | `app.ai.llm.unload-on-generate`     | 生成音乐前先卸载对话模型（仅 Ollama 协议，本地小显存用） | 本地配置 / 环境变量     | `false`       |
-| `APP_AI_MUSIC_BASE_URL`           | `app.ai.music.base-url`             | 音频生成服务根地址                          | 本地配置 / 环境变量     | 无，必须显式设置 |
-| `APP_AI_AUDIO_TTL_HOURS`          | `app.ai.audio.ttl-hours`            | 生成音频保留时长（小时）                    | `24` / 环境变量         | `24`          |
-| `APP_AI_HTTP_*_TIMEOUT_SECONDS`   | `app.ai.http.*-timeout-seconds`     | 连接 / 读 / 写超时（秒）                    | `5` / `300` / `30`      | 同左          |
-
-生产（`prod` profile / Docker 部署）由 `application-prod.properties` 提供默认值，默认连接 DeepSeek 官方 API；
-API Key 没有默认值，未配置时 AI 接口会返回明确的「未配置」提示。
+改用本地 Ollama 时设为 `protocol=ollama`、`base-url=http://127.0.0.1:11434`、`model=<模型名>`，无需 `api-key`。`APP_AI_*` 环境变量优先级高于该文件。
 
 <br/>
 
@@ -288,11 +268,7 @@ docker compose up --build
 | API    | http://localhost:8888 |
 
 可选环境变量：`MYSQL_ROOT_PASSWORD`、`API_PUBLIC_URL`（前端构建时写入的后端地址，默认 `http://localhost:8888`）。
-AI 工坊默认连接 DeepSeek 官方 API：在 `deploy/.env` 或环境变量中提供 `APP_AI_LLM_API_KEY`（必填），
-`APP_AI_LLM_BASE_URL` / `APP_AI_LLM_MODEL` 默认分别为 `https://api.deepseek.com`、`deepseek-chat`。
-音频生成服务仍需显式提供 `APP_AI_MUSIC_BASE_URL`。若容器要连宿主机上的本地 Ollama，设
-`APP_AI_LLM_PROTOCOL=ollama`、`APP_AI_LLM_BASE_URL=http://host.docker.internal:<Ollama 端口>` 等，端口按实际监听值填写。
-`APP_AI_LLM_API_KEY` 等其余项见上文「配置 AI 音乐服务」。
+AI 工坊为可选功能：在 `deploy/.env` 中提供 `APP_AI_LLM_API_KEY` 与 `APP_AI_MUSIC_BASE_URL`（模板见 `deploy/.env.example`）。
 
 <br/>
 

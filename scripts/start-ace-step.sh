@@ -4,7 +4,7 @@
 # 后台常驻：nohup scripts/start-ace-step.sh > /tmp/acestep-api.log 2>&1 &
 set -euo pipefail
 
-ACE_STEP_DIR="${ACESTEP_DIR:-$HOME/Documents/workspace/ACE-Step-1.5}"
+ACE_STEP_DIR="${ACESTEP_DIR:-$HOME/ACE-Step-1.5}"
 PORT="${ACESTEP_PORT:-8001}"
 
 if [ ! -x "$ACE_STEP_DIR/.venv/bin/acestep-api" ]; then

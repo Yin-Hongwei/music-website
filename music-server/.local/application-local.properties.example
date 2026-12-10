@@ -1,4 +1,12 @@
-# 模板：复制为 application-local.properties 后填入服务信息，dev 环境启动时会自动加载。
+# 模板：复制为 application-local.properties 后填入本机配置，dev 环境启动时会自动加载。
+# 这里只放「个人凭据 / 本机差异」，其它 dev 默认值见 application-dev.properties。
+
+# —— 数据库（可选）——
+# 本机 MySQL 账号密码不是 root/123456 时取消注释并修改（默认连接 localhost:3306/yin_music）
+#spring.datasource.username=root
+#spring.datasource.password=123456
+
+# —— AI 音乐服务 ——
 #
 # 示例：DeepSeek 官方 API（OpenAI 兼容协议，需要 API Key）
 app.ai.llm.protocol=openai
