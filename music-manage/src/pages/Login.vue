@@ -72,7 +72,7 @@ import { message, notifyResult } from "@/utils";
 const { routerManager } = useAdminNav();
 const formRef = ref<FormInst | null>(null);
 const submitting = ref(false);
-const ruleForm = reactive({ username: "", password: "" });
+const ruleForm = reactive({ username: "admin", password: "123" });
 const rules: FormRules = {
   username: { required: true, message: "请输入用户名", trigger: "blur" },
   password: { required: true, message: "请输入密码", trigger: "blur" },
