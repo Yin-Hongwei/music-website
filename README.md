@@ -115,7 +115,7 @@ music-website/
 
 | 环境            | 版本                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| JDK             | 8+（如 jdk-8u141）                                                                                           |
+| JDK             | 21+（如 Temurin 21）                                                                                           |
 | Maven           | 3.6+                                                                                                         |
 | MySQL           | 8.0+                                                                                                         |
 | Redis           | 5.0.8+，或使用 [Docker 启动 Redis](<https://nanshaws.github.io/docker/docker启动redis(完美过程).html>)       |
@@ -302,11 +302,11 @@ AI 工坊为可选功能：在 `deploy/.env` 中提供 `APP_AI_LLM_API_KEY` 与 
 
 ## Git History
 
-<a href="https://www.star-history.com/#Yin-Hongwei/music-website&Date">
+<a href="https://star-history.dera.page/#Yin-Hongwei/music-website&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Yin-Hongwei/music-website&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Yin-Hongwei/music-website&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Yin-Hongwei/music-website&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=Yin-Hongwei/music-website&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=Yin-Hongwei/music-website&type=Date" />
+    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=Yin-Hongwei/music-website&type=Date" />
   </picture>
 </a>
 

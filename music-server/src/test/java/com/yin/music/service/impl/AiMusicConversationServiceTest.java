@@ -113,7 +113,7 @@ class AiMusicConversationServiceTest {
         assertThatThrownBy(() -> service.createConversation("   ", 2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("对话内容为空");
-        verify(conversationMapper, never()).insert(any());
+        verify(conversationMapper, never()).insert(any(AiChatConversation.class));
     }
 
     @Test
@@ -125,12 +125,12 @@ class AiMusicConversationServiceTest {
         assertThatThrownBy(() -> service.createConversation(oversized, 2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("过长");
-        verify(conversationMapper, never()).insert(any());
+        verify(conversationMapper, never()).insert(any(AiChatConversation.class));
     }
 
     @Test
     void createInsertsRowAndReturnsId() {
-        when(conversationMapper.insert(any())).thenAnswer(invocation -> {
+        when(conversationMapper.insert(any(AiChatConversation.class))).thenAnswer(invocation -> {
             AiChatConversation row = invocation.getArgument(0);
             row.setId(9);
             return 1;

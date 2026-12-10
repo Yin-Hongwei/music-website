@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.7.18</version>
+        <version>3.4.13</version>
         <relativePath/>
     </parent>
     <groupId>com.yin</groupId>
@@ -17,12 +17,11 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
-        <!-- Spring Boot 2.6.2 默认管理的 1.18.22 在较新 JDK 上注解处理不生效
-             （getter/setter/构造器不生成，编译报大量“找不到符号”）。
-             1.18.40 起支持 JDK 25，这里取更稳的 1.18.42。 -->
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <mybatis-plus.version>3.5.7</mybatis-plus.version>
+        <minio.version>8.3.0</minio.version>
         <lombok.version>1.18.42</lombok.version>
     </properties>
 
@@ -45,17 +44,18 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- MySQL 驱动：Spring Boot 2.7 起 BOM 管理的坐标改为 mysql-connector-j，驱动类名不变 -->
+        <!-- mybatis-plus依赖 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+
+        <!-- MySQL Driver for Spring Boot 3 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
-        </dependency>
-
-        <!--mybatis用来和数据库进行交互-->
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
-            <version>3.5.5</version>
+            <scope>runtime</scope>
         </dependency>
 
         <!--这里面有点小工具啥的-->
@@ -87,7 +87,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
-        <!--<spring2.X集成redis所需common-pool2-->
+
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-pool2</artifactId>
@@ -96,7 +96,7 @@
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
-            <version>8.3.0</version>
+            <version>${minio.version}</version>
         </dependency>
         <!-- MinIO 8.x 需要 OkHttp 4；Spring Boot 2.6 默认带入 OkHttp 3，会导致 MinioClient 初始化失败、应用无法启动 -->
         <dependency>
