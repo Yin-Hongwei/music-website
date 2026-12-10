@@ -3,7 +3,7 @@
 <h1 align="center">music-website</h1>
 
 <p align="center">
-  <strong>Full-stack music website built with Vue 3 + Spring Boot · For learning and sharing</strong>
+  <strong>Full-stack music website built with Vue + Spring Boot</strong>
 </p>
 
 <br/>
@@ -28,6 +28,9 @@
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="AI Music" src="https://img.shields.io/badge/AI_Music-8B5CF6?style=flat-square">
+  <img alt="LLM" src="https://img.shields.io/badge/LLM-Ollama_%2F_OpenAI-000000?style=flat-square">
+  <img alt="ACE-Step" src="https://img.shields.io/badge/ACE--Step_1.5-FF6B6B?style=flat-square">
 </p>
 
 <br/>
@@ -42,7 +45,7 @@
 
 ## About
 
-The client and admin panels of this music website are built with **Vue**, the server uses **Spring Boot + MyBatis**, and the database is **MySQL**. For implementation details, see the **[blog post](https://yin-hongwei.github.io/2019/03/04/music/)**. For local setup, see [Quick Start](#quick-start) below.
+The client and admin panels of this music website are built with **Vue**, the server uses **Spring Boot + MyBatis**, and the database is **MySQL**. The project also ships **AI music creation**: the public **AI Workshop** writes lyrics through multi-turn chat and generates songs with ACE-Step. For implementation details, see the **[blog post](https://yin-hongwei.github.io/2019/03/04/music/)**. For local setup, see [Quick Start](#quick-start) below.
 
 <br/>
 
@@ -92,11 +95,13 @@ music-website/
 
 | Module        | Capabilities                                                                 |
 | ------------- | ---------------------------------------------------------------------------- |
-| **Users**     | Sign in / sign up, profile editing, personal center                          |
-| **Discovery** | Song sheet recommendations, song sheets & singers, song/sheet search         |
-| **Social**    | Comments on song sheets and songs, favorites                                 |
-| **Player**    | Play, pause, seek, volume control, synced lyrics, download                   |
-| **Admin**     | Banner, user, song, singer, song sheet, and comment management               |
+| **Users**     | Sign in / sign up, profile editing, personal center (favorited songs/sheets) |
+| **Discovery** | Banner & popular song sheets, singers, song/sheet search                     |
+| **Social**    | Comments on songs and song sheets                                            |
+| **Player**    | Playback control, seek, volume, synced lyrics, download                      |
+| **AI Workshop** | Multi-turn lyric writing, style settings (duration/genre/voice/timbre), AI composition, preview & download, generation history |
+| **AI Square** | Browse public works, filter by type, stream in place                         |
+| **Admin**     | Banner, user, song, singer, song sheet, comment, and AI work review          |
 
 <br/>
 

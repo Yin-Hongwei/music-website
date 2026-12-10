@@ -3,7 +3,7 @@
 <h1 align="center">music-website</h1>
 
 <p align="center">
-  <strong>基于 Vue 3 + Spring Boot 的全栈音乐网站 · 学习交流</strong>
+  <strong>基于 Vue + Spring Boot 的全栈音乐网站</strong>
 </p>
 
 <br/>
@@ -28,6 +28,9 @@
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="AI Music" src="https://img.shields.io/badge/AI_Music-8B5CF6?style=flat-square">
+  <img alt="LLM" src="https://img.shields.io/badge/LLM-Ollama_%2F_OpenAI-000000?style=flat-square">
+  <img alt="ACE-Step" src="https://img.shields.io/badge/ACE--Step_1.5-FF6B6B?style=flat-square">
 </p>
 
 <br/>
@@ -42,7 +45,7 @@
 
 ## 项目说明
 
-本音乐网站的客户端和管理端使用 **Vue** 框架来实现，服务端使用 **Spring Boot + MyBatis** 来实现，数据库使用了 **MySQL**。实现思路可参考 **[博客文章](https://yin-hongwei.github.io/2019/03/04/music/)**。本地启动步骤见下方 [快速开始](#快速开始)。
+本音乐网站的客户端和管理端使用 **Vue** 框架来实现，服务端使用 **Spring Boot + MyBatis** 来实现，数据库使用了 **MySQL**。项目内置 **AI 音乐创作**：前台「AI 工坊」通过多轮对话写词并调用 ACE-Step 生成歌曲。实现思路可参考 **[博客文章](https://yin-hongwei.github.io/2019/03/04/music/)**。本地启动步骤见下方 [快速开始](#快速开始)。
 
 <br/>
 
@@ -90,13 +93,15 @@ music-website/
 
 ## 项目主要功能
 
-| 模块         | 能力                                           |
-| ------------ | ---------------------------------------------- |
-| **用户**     | 登录注册、资料编辑、个人中心                   |
-| **发现**     | 歌单推荐、歌单与歌手展示、歌曲/歌单搜索        |
-| **互动**     | 歌单与歌曲评论、收藏                           |
-| **播放器**   | 播放、暂停、进度拖动、音量控制、歌词同步、下载 |
-| **管理后台** | Banner、用户、歌曲、歌手、歌单、评论管理       |
+| 模块         | 能力                                                         |
+| ------------ | ------------------------------------------------------------ |
+| **用户**     | 登录注册、资料编辑、个人中心（收藏歌曲/歌单）                |
+| **发现**     | Banner 与热门歌单、歌手展示、歌曲/歌单搜索                   |
+| **互动**     | 歌曲与歌单评论                                               |
+| **播放器**   | 播放控制、进度拖动、音量、歌词同步、下载                     |
+| **AI 工坊**  | 多轮对话作词、风格设定（时长/曲风/人声/音色）、AI 作曲、试听与下载、生成历史 |
+| **AI 广场**  | 公开作品浏览、按类型筛选、在线试听                           |
+| **管理后台** | Banner、用户、歌曲、歌手、歌单、评论、AI 作品审核            |
 
 <br/>
 
